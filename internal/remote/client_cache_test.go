@@ -2,23 +2,27 @@ package remote_test
 
 import (
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"k8s.io/client-go/rest"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	"github.com/kyma-project/lifecycle-manager/internal/remote"
+	"github.com/kyma-project/lifecycle-manager/pkg/util"
 )
 
+var testTTL = util.TTLRange{Lower: 23 * time.Hour, Upper: 25 * time.Hour}
+
 func TestNewClientCache(t *testing.T) {
-	cache := remote.NewClientCache()
+	cache := remote.NewClientCache(testTTL)
 
 	assert.NotNil(t, cache)
 	assert.Equal(t, 0, cache.Size())
 }
 
 func TestAddGetClientCache(t *testing.T) {
-	cache := remote.NewClientCache()
+	cache := remote.NewClientCache(testTTL)
 	key := client.ObjectKey{}
 	value := &TestClient{}
 
@@ -30,7 +34,7 @@ func TestAddGetClientCache(t *testing.T) {
 }
 
 func TestDeleteClientCache(t *testing.T) {
-	cache := remote.NewClientCache()
+	cache := remote.NewClientCache(testTTL)
 	key := client.ObjectKey{}
 	value := &TestClient{}
 
@@ -43,7 +47,7 @@ func TestDeleteClientCache(t *testing.T) {
 }
 
 func TestSizeClientCache(t *testing.T) {
-	cache := remote.NewClientCache()
+	cache := remote.NewClientCache(testTTL)
 	key1, key2 := client.ObjectKey{
 		Namespace: "namespace-1",
 		Name:      "name-1",

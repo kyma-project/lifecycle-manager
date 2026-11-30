@@ -1,29 +1,23 @@
 package cache
 
 import (
-	"crypto/rand"
-	"math/big"
-	"time"
-
 	"github.com/jellydator/ttlcache/v3"
 
 	"github.com/kyma-project/lifecycle-manager/internal/service/skrclient"
-)
-
-const (
-	// TTL is between 23 and 25 hours.
-	ttlInSecondsLower, ttlInSecondsUpper = 23 * 60 * 60, 25 * 60 * 60
+	"github.com/kyma-project/lifecycle-manager/pkg/util"
 )
 
 type Service struct {
 	internal *ttlcache.Cache[string, *skrclient.SKRClient]
+	ttl      util.TTLRange
 }
 
-func NewService() *Service {
+func NewService(ttl util.TTLRange) *Service {
 	cache := &Service{
 		internal: ttlcache.New[string, *skrclient.SKRClient](
 			ttlcache.WithDisableTouchOnHit[string, *skrclient.SKRClient](),
 		),
+		ttl: ttl,
 	}
 	go cache.internal.Start()
 	return cache
@@ -38,7 +32,7 @@ func (m *Service) GetClient(key string) *skrclient.SKRClient {
 }
 
 func (m *Service) AddClient(key string, value *skrclient.SKRClient) {
-	m.internal.Set(key, value, getRandomTTL())
+	m.internal.Set(key, value, m.ttl.Random())
 }
 
 func (m *Service) DeleteClient(key string) {
@@ -47,9 +41,4 @@ func (m *Service) DeleteClient(key string) {
 
 func (m *Service) Size() int {
 	return m.internal.Len()
-}
-
-func getRandomTTL() time.Duration {
-	randomRange, _ := rand.Int(rand.Reader, big.NewInt(int64(ttlInSecondsUpper-ttlInSecondsLower)))
-	return time.Duration(randomRange.Int64()+int64(ttlInSecondsLower)) * time.Second
 }
