@@ -39,3 +39,15 @@ func TestSanitizeArchivePath_CrossModuleTraversalRejected(t *testing.T) {
 		t.Errorf("sanitizeArchivePath(%q, %q) returned nil error; expected ErrTaintedArchive", dir, crossModuleEntry)
 	}
 }
+
+// TestSanitizeArchivePath_NamesStartingFromTwoDotsAreStillValid verifies that a TAR entry
+// whose name starts with two dots but does not traverse outside the intended directory is accepted.
+func TestSanitizeArchivePath_NamesStartingFromTwoDotsAreStillValid(t *testing.T) {
+	dir := "/tmp/existing-1.0.1"
+	weirdButValidEntry := "..raw-manifest.yaml"
+
+	_, err := sanitizeArchivePath(dir, weirdButValidEntry)
+	if err != nil {
+		t.Errorf("sanitizeArchivePath(%q, %q) returned error: %s", dir, weirdButValidEntry, err.Error())
+	}
+}

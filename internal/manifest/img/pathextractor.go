@@ -206,7 +206,7 @@ func getFsChartPath(imageSpec v1beta2.ImageSpec) string {
 func sanitizeArchivePath(existingDir, untrustedPath string) (string, error) {
 	joinedPath := filepath.Join(existingDir, untrustedPath)
 	rel, err := filepath.Rel(existingDir, joinedPath)
-	if err != nil || strings.HasPrefix(rel, "..") {
+	if err != nil || strings.HasPrefix(rel, "../") {
 		return "", fmt.Errorf("%w: %s", ErrTaintedArchive, untrustedPath)
 	}
 	return joinedPath, nil
