@@ -59,6 +59,7 @@ import (
 	"github.com/kyma-project/lifecycle-manager/internal/setup"
 	"github.com/kyma-project/lifecycle-manager/pkg/log"
 	"github.com/kyma-project/lifecycle-manager/pkg/queue"
+	"github.com/kyma-project/lifecycle-manager/pkg/util"
 	"github.com/kyma-project/lifecycle-manager/tests/integration"
 	testskrcontext "github.com/kyma-project/lifecycle-manager/tests/integration/commontestutils/skrcontextimpl"
 
@@ -165,7 +166,7 @@ var _ = BeforeSuite(func() {
 		Warning: 1 * time.Second,
 	}, rateLimiter, metrics.NewManifestMetrics(metrics.NewSharedMetrics()), metrics.NewMandatoryModulesMetrics(),
 		manifestClient, orphanDetectionService, spec.NewResolver(keyChainLookup, extractor),
-		skrclientcache.NewService(),
+		skrclientcache.NewService(util.TTLRange{Lower: 23 * time.Hour, Upper: 25 * time.Hour}),
 		skrclient.NewService(mgr.GetConfig().QPS, mgr.GetConfig().Burst, accessManagerService),
 		kcpClient, renderService, statecheck.NewManagerStateCheck(statefulChecker, deploymentChecker),
 		managedLabelRemovalService)
