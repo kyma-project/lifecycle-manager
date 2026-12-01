@@ -57,18 +57,18 @@ func TestSanitizeArchivePath_PathTraversal(t *testing.T) {
 			expectedResult: "",
 		},
 		{
-			name:           "weird but valid entry 1",
+			name:           "invalid name with two dots at the beginning",
 			existingDir:    "/tmp/existing-1.0.1",
 			untrustedPath:  "..raw-manifest.yaml",
-			expectError:    false,
-			expectedResult: "/tmp/existing-1.0.1/..raw-manifest.yaml",
+			expectError:    true,
+			expectedResult: "",
 		},
 		{
-			name:           "weird but valid entry 2",
+			name:           "invalid name with two dots at the end",
 			existingDir:    "/tmp/existing-1.0.1",
 			untrustedPath:  "raw-manifest.yaml..",
-			expectError:    false,
-			expectedResult: "/tmp/existing-1.0.1/raw-manifest.yaml..",
+			expectError:    true,
+			expectedResult: "",
 		},
 	}
 
