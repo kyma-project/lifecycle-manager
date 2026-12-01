@@ -204,12 +204,21 @@ func getFsChartPath(imageSpec v1beta2.ImageSpec) string {
 
 // sanitizeArchivePath ensures the path is within the intended directory to prevent path traversal attacks (gosec:G305).
 func sanitizeArchivePath(existingDir, untrustedPath string) (string, error) {
-	joinedPath := filepath.Join(existingDir, untrustedPath)
-	rel, err := filepath.Rel(existingDir, joinedPath)
-	if err != nil || strings.HasPrefix(rel, "../") {
+	pathSeparator := string(filepath.Separator)
+	invalidShortPath := ".."
+	invalidPathSegment1 := ".." + pathSeparator // => ../
+	invalidPathSegment2 := pathSeparator + ".." // => /..
+	if untrustedPath == invalidShortPath ||
+		strings.Contains(untrustedPath, invalidPathSegment1) ||
+		strings.Contains(untrustedPath, invalidPathSegment2) {
 		return "", fmt.Errorf("%w: %s", ErrTaintedArchive, untrustedPath)
 	}
-	return joinedPath, nil
+
+	joinedPath := filepath.Join(existingDir, untrustedPath)
+	if strings.HasPrefix(joinedPath, filepath.Clean(existingDir)+pathSeparator) {
+		return joinedPath, nil
+	}
+	return "", fmt.Errorf("%w: %s", ErrTaintedArchive, untrustedPath)
 }
 
 func noSchemeURL(url string) string {

@@ -4,50 +4,92 @@ import (
 	"testing"
 )
 
-// TestSanitizeArchivePath_PathTraversal verifies that a TAR entry whose resolved
-// path lands in a sibling directory sharing a string prefix with the intended dir
-// is rejected. This test currently FAILS because sanitizeArchivePath uses
-// strings.HasPrefix without a trailing separator, allowing the bypass. It will
-// pass once the fix (appending os.PathSeparator to cleanDir) is applied.
-//
-// Attack scenario:
-//   - Malicious module version: existing-1.0.1  → dir: /tmp/existing-1.0.1
-//   - Victim   module version:  existing-1.0.10 → dir: /tmp/existing-1.0.10
-//
-// "1.0.1" is a string prefix of "1.0.10", so the bypass succeeds.
-// Both are valid semver versions (major.minor.patch, no leading "v").
+// TestSanitizeArchivePath_PathTraversal verifies that that sanitizeArchivePath
+// properly detects and prevents path traversal attacks based on TAR entry name manipulation.
 func TestSanitizeArchivePath_PathTraversal(t *testing.T) {
-	dir := "/tmp/existing-1.0.1"
-	maliciousEntry := "../existing-1.0.10/raw-manifest.yaml"
-
-	_, err := sanitizeArchivePath(dir, maliciousEntry)
-	if err == nil {
-		t.Errorf("sanitizeArchivePath(%q, %q) returned nil error; expected ErrTaintedArchive", dir, maliciousEntry)
+	cases := []struct {
+		name           string
+		existingDir    string
+		untrustedPath  string
+		expectError    bool
+		expectedResult string
+	}{
+		{
+			name:           "valid entry",
+			existingDir:    "/tmp/existing-1.0.1",
+			untrustedPath:  "raw-manifest.yaml",
+			expectError:    false,
+			expectedResult: "/tmp/existing-1.0.1/raw-manifest.yaml",
+		},
+		{
+			name:           "different module path traversal",
+			existingDir:    "/tmp/existing-1.0.1",
+			untrustedPath:  "../other-1.2.3/raw-manifest.yaml",
+			expectError:    true,
+			expectedResult: "",
+		},
+		{
+			name:           "same module but different version path traversal",
+			existingDir:    "/tmp/existing-1.0.1",
+			untrustedPath:  "../existing-1.0.10/raw-manifest.yaml",
+			expectError:    true,
+			expectedResult: "",
+		},
+		{
+			name:           "forbidden name",
+			existingDir:    "/tmp/existing-1.0.1",
+			untrustedPath:  "..",
+			expectError:    true,
+			expectedResult: "",
+		},
+		{
+			name:           "path traversal at the end",
+			existingDir:    "/tmp/existing-1.0.1",
+			untrustedPath:  "raw-manifest.yaml/..",
+			expectError:    true,
+			expectedResult: "",
+		},
+		{
+			name:           "path traversal at the beginning",
+			existingDir:    "/tmp/existing-1.0.1",
+			untrustedPath:  "../raw-manifest.yaml",
+			expectError:    true,
+			expectedResult: "",
+		},
+		{
+			name:           "weird but valid entry 1",
+			existingDir:    "/tmp/existing-1.0.1",
+			untrustedPath:  "..raw-manifest.yaml",
+			expectError:    false,
+			expectedResult: "/tmp/existing-1.0.1/..raw-manifest.yaml",
+		},
+		{
+			name:           "weird but valid entry 2",
+			existingDir:    "/tmp/existing-1.0.1",
+			untrustedPath:  "raw-manifest.yaml..",
+			expectError:    false,
+			expectedResult: "/tmp/existing-1.0.1/raw-manifest.yaml..",
+		},
 	}
-}
 
-// TestSanitizeArchivePath_CrossModuleTraversalRejected verifies that a TAR entry
-// targeting a completely different module's cache directory is rejected. This test
-// PASSES with the current implementation — cross-module traversal does not bypass
-// the strings.HasPrefix check because the two directory names share no common prefix.
-func TestSanitizeArchivePath_CrossModuleTraversalRejected(t *testing.T) {
-	dir := "/tmp/existing-1.0.1"
-	crossModuleEntry := "../another-1.0.1/raw-manifest.yaml"
-
-	_, err := sanitizeArchivePath(dir, crossModuleEntry)
-	if err == nil {
-		t.Errorf("sanitizeArchivePath(%q, %q) returned nil error; expected ErrTaintedArchive", dir, crossModuleEntry)
-	}
-}
-
-// TestSanitizeArchivePath_NamesStartingFromTwoDotsAreStillValid verifies that a TAR entry
-// whose name starts with two dots but does not traverse outside the intended directory is accepted.
-func TestSanitizeArchivePath_NamesStartingFromTwoDotsAreStillValid(t *testing.T) {
-	dir := "/tmp/existing-1.0.1"
-	weirdButValidEntry := "..raw-manifest.yaml"
-
-	_, err := sanitizeArchivePath(dir, weirdButValidEntry)
-	if err != nil {
-		t.Errorf("sanitizeArchivePath(%q, %q) returned error: %s", dir, weirdButValidEntry, err.Error())
+	for _, c := range cases {
+		res, err := sanitizeArchivePath(c.existingDir, c.untrustedPath)
+		if c.expectError {
+			// Expect an error
+			if err == nil {
+				t.Errorf("case %q: sanitizeArchivePath(%q, %q) returned nil error; expected ErrTaintedArchive",
+					c.name, c.existingDir, c.untrustedPath)
+			}
+		} else {
+			// Expect a result without error
+			if err != nil {
+				t.Errorf("case %q: sanitizeArchivePath(%q, %q) returned error: %s",
+					c.name, c.existingDir, c.untrustedPath, err.Error())
+			}
+			if res != c.expectedResult {
+				t.Errorf("case %q: sanitizeArchivePath(%q, %q) returned result %q; expected %q",
+					c.name, c.existingDir, c.untrustedPath, res, c.expectedResult)
+			}
+		}
 	}
 }
