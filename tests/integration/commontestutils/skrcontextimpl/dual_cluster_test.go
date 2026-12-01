@@ -3,6 +3,7 @@ package skrcontextimpl_test
 import (
 	"errors"
 	"testing"
+	"time"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -15,6 +16,7 @@ import (
 
 	"github.com/kyma-project/lifecycle-manager/internal/remote"
 	testskrcontext "github.com/kyma-project/lifecycle-manager/tests/integration/commontestutils/skrcontextimpl"
+	"github.com/kyma-project/lifecycle-manager/pkg/util"
 )
 
 func TestDualClusterFactory(t *testing.T) {
@@ -24,7 +26,7 @@ func TestDualClusterFactory(t *testing.T) {
 
 func newFactory() *testskrcontext.DualClusterFactory {
 	scheme := machineryruntime.NewScheme()
-	clientCache := remote.NewClientCache()
+	clientCache := remote.NewClientCache(util.TTLRange{Lower: 23 * time.Hour, Upper: 25 * time.Hour})
 	return testskrcontext.NewDualClusterFactory(scheme, nil, clientCache)
 }
 
