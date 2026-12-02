@@ -203,13 +203,20 @@ func getFsChartPath(imageSpec v1beta2.ImageSpec) string {
 }
 
 // sanitizeArchivePath ensures the path is within the intended directory to prevent path traversal attacks (gosec:G305).
-func sanitizeArchivePath(dir, path string) (string, error) {
-	joinedPath := filepath.Join(dir, path)
-	if strings.HasPrefix(joinedPath, filepath.Clean(dir)) {
-		return joinedPath, nil
+// To make the check simple and effective, the dangerous ".." substring is NOT ALLOWED in the untrusted path.
+// No valid Kyma module should use a TAR archive with a file path containing ".." tokens in it's name.
+func sanitizeArchivePath(existingDir, untrustedPath string) (string, error) {
+	pathSeparator := string(filepath.Separator)
+	invalidPathSubstring := ".."
+	if strings.Contains(untrustedPath, invalidPathSubstring) {
+		return "", fmt.Errorf("%w: %s", ErrTaintedArchive, untrustedPath)
 	}
 
-	return "", fmt.Errorf("%w: %s", ErrTaintedArchive, path)
+	joinedPath := filepath.Join(existingDir, untrustedPath)
+	if strings.HasPrefix(joinedPath, filepath.Clean(existingDir)+pathSeparator) {
+		return joinedPath, nil
+	}
+	return "", fmt.Errorf("%w: %s", ErrTaintedArchive, untrustedPath)
 }
 
 func noSchemeURL(url string) string {
