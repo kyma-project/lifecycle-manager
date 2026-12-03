@@ -4,14 +4,14 @@ This document covers the API design principles for Kyma modules. It applies to b
 
 ## Context
 
-A Kyma module exposes its behavior through a primary Custom Resource Definition (CRD) that users or Kyma Lifecycle Manager (KLM) instantiate to configure your module. Design this API surface before you write any code.
+A Kyma module exposes its behavior through a primary CustomResourceDefinition (CRD) that users or Kyma Lifecycle Manager (KLM) instantiate to configure your module. Design this API surface before you write any code.
 
 Before you design a module, understand how KLM installs and manages it. KLM is a meta-operator that runs in the Kyma Control Plane (KCP) and manages modules across many runtime clusters. KLM deploys your module to each runtime cluster - your module does not run alongside KLM — and tracks its lifecycle.
 
 A module consists of the following elements:
 
-- An operator: A Kubernetes operator you write (a Deployment or StatefulSet) that watches your module's custom resource and reconciles the workload.
-- A module custom resource (CR): an instance of the CRD you define, which holds the module's desired configuration.
+- An operator: A Kubernetes operator you write (a Deployment or StatefulSet) that watches your module's custom resource (CR) and reconciles the workload.
+- A module CR: an instance of the CRD you define that holds the module's desired configuration.
 
 You describe your module to KLM through two control-plane resources:
 

@@ -35,7 +35,7 @@ Define your module's primary CRD from Go types and let KLM and users work with i
 - Enable the status subresource in your CRD marker: `+kubebuilder:subresource:status`.
 - Set default values using `+kubebuilder:default` markers rather than defaulting logic in the controller.
 - Add printcolumn markers for `STATE` and `AGE` so `kubectl get` shows useful output at a glance.
-- Expect the primary custom resource (CR), an instance of this CRD, to be created either by the user or by KLM (using `spec.data` in your ModuleTemplate, when `customResourcePolicy: CreateAndDelete` is set on the module entry in the Kyma CR).
+- Expect the primary CR, an instance of this CRD, to be created either by the user or by KLM (using `spec.data` in your ModuleTemplate when `customResourcePolicy: CreateAndDelete` is set on the module entry in the Kyma CR).
 
 ### Module Status Best Practices
 
