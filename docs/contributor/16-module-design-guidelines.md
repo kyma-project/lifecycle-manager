@@ -4,18 +4,18 @@ This document covers the API design principles for Kyma modules. It applies to b
 
 ## Context
 
-A Kyma module exposes its behavior through a primary CustomResourceDefinition (CRD) that users or Kyma Lifecycle Manager (KLM) instantiate to configure your module. Design this API surface before you write any code.
+As a Kyma module team, you define your module's primary CustomResourceDefinition (CRD). Kyma Lifecycle Manager (KLM) or module users create a custom resource (CR) from that CRD to configure your module. Design this API surface before you write any code.
 
 Before you design a module, understand how KLM installs and manages it. KLM is a meta-operator that runs in the Kyma Control Plane (KCP) and manages modules across many runtime clusters. KLM deploys your module to each runtime cluster - your module does not run alongside KLM — and tracks its lifecycle.
 
 A module consists of the following elements:
 
-- An operator: A Kubernetes operator you write (a Deployment or StatefulSet) that watches your module's custom resource (CR) and reconciles the workload.
+- An operator: A Kubernetes operator you write (a Deployment or StatefulSet) that watches your module's CR and reconciles the workload.
 - A module CR: an instance of the CRD you define that holds the module's desired configuration.
 
 You describe your module to KLM through two control-plane resources:
 
-- ModuleTemplate CR: Defines your module in a specific version. It references your manager, the resources to install, and an optional default CR. It is backed by an Open Component Model (OCM) descriptor that points to your published images and manifests.
+- ModuleTemplate CR: Defines your module in a specific version. It references your manager, the resources to install, and an optional default CR. It is backed by an [Open Component Model](https://ocm.software/) (OCM) descriptor that points to your published images and manifests.
 - ModuleReleaseMeta CR: Maps release channels (for example, regular or fast) to specific module versions so that users can subscribe to a channel rather than pin a version.
 
 The module lifecycle works as follows:
@@ -33,7 +33,7 @@ Users interact with your module either in the terminal with kubectl or in Kyma d
 
 ## Your Module's CRD
 
-The following sections cover how to design the CRD that users or KLM instantiate to configure your module.
+The following sections cover how to design the CRD from which Kyma Lifecycle Manager (KLM) or module users create a CR to configure your module. 
 
 ### Name and Group
 
@@ -47,11 +47,11 @@ For example: `nats.operator.kyma-project.io`. Busola and KLM tooling use this gr
 
 ### One Primary CRD per Module
 
-Each module must expose a single primary CRD that represents the module's desired state. Avoid splitting configuration across multiple top-level CRDs unless the concepts are genuinely independent.
+Each module must expose a single primary CRD that represents the module's desired state API. Avoid splitting configuration across multiple top-level CRDs unless the concepts are genuinely independent.
 
 ### Specification Design
 
-A Kubernetes CRD specification defines a custom, user-created API resource type.
+A Kubernetes CRD specification defines a custom, API resource type.
 
 Follow standard Kubernetes API conventions:
 
@@ -62,7 +62,7 @@ Follow standard Kubernetes API conventions:
 
 ### Status Design
 
-Your module CR must implement a `.status` subresource. KLM and Busola rely on it to surface module health to users.
+Your module CRD must implement a `.status` subresource. KLM and Busola rely on it to surface module health to users.
 
 Required fields:
 
