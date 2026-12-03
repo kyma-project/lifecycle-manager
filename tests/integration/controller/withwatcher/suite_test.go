@@ -49,6 +49,7 @@ import (
 	"github.com/kyma-project/lifecycle-manager/internal/pkg/flags"
 	"github.com/kyma-project/lifecycle-manager/internal/pkg/metrics"
 	"github.com/kyma-project/lifecycle-manager/internal/remote"
+	"github.com/kyma-project/lifecycle-manager/pkg/util"
 	"github.com/kyma-project/lifecycle-manager/internal/repository/istiogateway"
 	kymarepo "github.com/kyma-project/lifecycle-manager/internal/repository/kyma"
 	resultevent "github.com/kyma-project/lifecycle-manager/internal/result/event"
@@ -161,7 +162,7 @@ var _ = BeforeSuite(func() {
 	gatewayRepository := istiogateway.NewRepository(kcpClientWithoutCache)
 
 	testEventRec := event.NewRecorderWrapper(mgr.GetEventRecorder(shared.OperatorName))
-	skrClientCache := remote.NewClientCache()
+	skrClientCache := remote.NewClientCache(util.TTLRange{Lower: 23 * time.Hour, Upper: 25 * time.Hour})
 	testSkrContextFactory = testskrcontext.NewDualClusterFactory(kcpClient.Scheme(), testEventRec, skrClientCache)
 	Expect(err).ToNot(HaveOccurred())
 

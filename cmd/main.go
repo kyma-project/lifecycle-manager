@@ -104,6 +104,7 @@ import (
 	"github.com/kyma-project/lifecycle-manager/pkg/queue"
 	"github.com/kyma-project/lifecycle-manager/pkg/templatelookup"
 	"github.com/kyma-project/lifecycle-manager/pkg/templatelookup/moduletemplateinfolookup"
+	"github.com/kyma-project/lifecycle-manager/pkg/util"
 	"github.com/kyma-project/lifecycle-manager/pkg/watcher"
 
 	_ "k8s.io/client-go/plugin/pkg/client/auth"
@@ -195,7 +196,10 @@ func setupManager(flagVar *flags.FlagVar, cacheOptions cache.Options, scheme *ma
 		logger.Error(err, "unable to start manager")
 		os.Exit(bootstrapFailedExitCode)
 	}
-	remoteClientCache := remote.NewClientCache()
+	remoteClientCache := remote.NewClientCache(util.TTLRange{
+		Lower: flagVar.SkrClientCacheTTLMin,
+		Upper: flagVar.SkrClientCacheTTLMax,
+	})
 	kcpClient := mgr.GetClient()
 
 	eventRecorder := event.NewRecorderWrapper(mgr.GetEventRecorder(shared.OperatorName))
@@ -518,7 +522,10 @@ func setupManifestReconciler(mgr ctrl.Manager,
 	orphanDetectionClient := kymaRepo
 	orphanDetectionService := orphan.NewDetectionService(orphanDetectionClient)
 	specResolver := spec.NewResolver(keychainLookupFromFlag(mgr.GetClient(), flagVar), img.NewPathExtractor())
-	clientCache := skrclientcache.NewService()
+	clientCache := skrclientcache.NewService(util.TTLRange{
+		Lower: flagVar.SkrClientCacheTTLMin,
+		Upper: flagVar.SkrClientCacheTTLMax,
+	})
 	skrClient := skrclient.NewService(mgr.GetConfig().QPS, mgr.GetConfig().Burst, accessManagerService)
 
 	kcpClient := mgr.GetClient()

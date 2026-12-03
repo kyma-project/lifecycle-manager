@@ -1,28 +1,23 @@
 package remote
 
 import (
-	"crypto/rand"
-	"math/big"
-	"time"
-
 	"github.com/jellydator/ttlcache/v3"
 	"sigs.k8s.io/controller-runtime/pkg/client"
-)
 
-const (
-	// TTL is between 23 and 25 hours.
-	ttlInSecondsLower, ttlInSecondsUpper = 23 * 60 * 60, 25 * 60 * 60
+	"github.com/kyma-project/lifecycle-manager/pkg/util"
 )
 
 type ClientCache struct {
 	internal *ttlcache.Cache[client.ObjectKey, client.Client]
+	ttl      util.TTLRange
 }
 
-func NewClientCache() *ClientCache {
+func NewClientCache(ttl util.TTLRange) *ClientCache {
 	cache := &ClientCache{
 		internal: ttlcache.New[client.ObjectKey, client.Client](
 			ttlcache.WithDisableTouchOnHit[client.ObjectKey, client.Client](),
 		),
+		ttl: ttl,
 	}
 	go cache.internal.Start()
 	return cache
@@ -37,7 +32,7 @@ func (c *ClientCache) Get(key client.ObjectKey) client.Client {
 }
 
 func (c *ClientCache) Add(key client.ObjectKey, value client.Client) {
-	c.internal.Set(key, value, getRandomTTL())
+	c.internal.Set(key, value, c.ttl.Random())
 }
 
 func (c *ClientCache) Contains(key client.ObjectKey) bool {
@@ -50,9 +45,4 @@ func (c *ClientCache) Delete(key client.ObjectKey) {
 
 func (c *ClientCache) Size() int {
 	return c.internal.Len()
-}
-
-func getRandomTTL() time.Duration {
-	randomRange, _ := rand.Int(rand.Reader, big.NewInt(int64(ttlInSecondsUpper-ttlInSecondsLower)))
-	return time.Duration(randomRange.Int64()+int64(ttlInSecondsLower)) * time.Second
 }

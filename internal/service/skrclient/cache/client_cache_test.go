@@ -2,14 +2,16 @@ package cache_test
 
 import (
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 
 	skrclientcache "github.com/kyma-project/lifecycle-manager/internal/service/skrclient/cache"
+	"github.com/kyma-project/lifecycle-manager/pkg/util"
 )
 
 func TestService_Basic(t *testing.T) {
-	svc := skrclientcache.NewService()
+	svc := skrclientcache.NewService(util.TTLRange{Lower: 23 * time.Hour, Upper: 25 * time.Hour})
 
 	require.Equal(t, 0, svc.Size(), "expected size 0")
 

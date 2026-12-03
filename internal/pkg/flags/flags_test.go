@@ -471,6 +471,26 @@ func Test_Flags_Validate(t *testing.T) {
 			err:   nil,
 		},
 		{
+			name:  "SkrClientCacheTTL min <= 0",
+			flags: newFlagVarBuilder().withSkrClientCacheTTL(0, 25*time.Hour).build(),
+			err:   ErrInvalidSkrClientCacheTTL,
+		},
+		{
+			name:  "SkrClientCacheTTL min > max",
+			flags: newFlagVarBuilder().withSkrClientCacheTTL(26*time.Hour, 25*time.Hour).build(),
+			err:   ErrInvalidSkrClientCacheTTL,
+		},
+		{
+			name:  "SkrClientCacheTTL min == max",
+			flags: newFlagVarBuilder().withSkrClientCacheTTL(24*time.Hour, 24*time.Hour).build(),
+			err:   nil,
+		},
+		{
+			name:  "SkrClientCacheTTL min < max",
+			flags: newFlagVarBuilder().withSkrClientCacheTTL(23*time.Hour, 25*time.Hour).build(),
+			err:   nil,
+		},
+		{
 			name:  "Neither OciRegistryHost nor OciRegistryCredSecret provided",
 			flags: newFlagVarBuilder().withOciRegistryHost("").withOciRegistryCredSecretName("").build(),
 			err:   common.ErrNoOCIRegistryHostAndCredSecret,
@@ -555,11 +575,12 @@ func newFlagVarBuilder() *flagVarBuilder {
 		withWatcherImageTag("v1.0.0").
 		withWatcherImageName("runtime-watcher").
 		withWatcherImageRegistry("foo.bar").
-		withLeaderElectionRenewDeadline(120 * time.Second).
-		withLeaderElectionLeaseDuration(180 * time.Second).
+		withLeaderElectionRenewDeadline(120*time.Second).
+		withLeaderElectionLeaseDuration(180*time.Second).
 		withSelfSignedCertKeySize(4096).
 		withManifestRequeueJitterProbability(0.01).
 		withManifestRequeueJitterPercentage(0.1).
+		withSkrClientCacheTTL(23*time.Hour, 25*time.Hour).
 		withOciRegistryHost("europe-docker.pkg.dev")
 }
 
@@ -609,6 +630,12 @@ func (b *flagVarBuilder) withManifestRequeueJitterProbability(probability float6
 
 func (b *flagVarBuilder) withManifestRequeueJitterPercentage(percentage float64) *flagVarBuilder {
 	b.flags.ManifestRequeueJitterPercentage = percentage
+	return b
+}
+
+func (b *flagVarBuilder) withSkrClientCacheTTL(minimum, maximum time.Duration) *flagVarBuilder {
+	b.flags.SkrClientCacheTTLMin = minimum
+	b.flags.SkrClientCacheTTLMax = maximum
 	return b
 }
 
