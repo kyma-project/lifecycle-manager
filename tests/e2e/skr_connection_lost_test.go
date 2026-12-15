@@ -49,7 +49,7 @@ var _ = Describe("KCP Kyma Module status on SKR connection lost", Ordered, func(
 			cmd := exec.Command("k3d", "cluster", "stop", "skr")
 			out, err := cmd.CombinedOutput()
 			Expect(err).NotTo(HaveOccurred())
-			GinkgoWriter.Printf(string(out))
+			GinkgoWriter.Printf("%s", string(out))
 		})
 
 		It("Then KCP Kyma CR is in \"Error\" State", func() {
