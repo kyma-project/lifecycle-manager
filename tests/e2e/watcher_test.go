@@ -168,11 +168,11 @@ var _ = Describe("Enqueue Event from Watcher", Ordered, func() {
 			cmd := exec.Command("sh", "../../scripts/tests/remove_skr_host_from_coredns.sh")
 			out, err := cmd.CombinedOutput()
 			Expect(err).NotTo(HaveOccurred())
-			GinkgoWriter.Printf(string(out))
+			GinkgoWriter.Printf("%s", string(out))
 			cmd = exec.Command("k3d", "cluster", "rm", "skr")
 			out, err = cmd.CombinedOutput()
 			Expect(err).NotTo(HaveOccurred())
-			GinkgoWriter.Printf(string(out))
+			GinkgoWriter.Printf("%s", string(out))
 
 			By("And KCP Kyma CR is deleted")
 			Eventually(DeleteKyma).
