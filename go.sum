@@ -368,8 +368,8 @@ github.com/fvbommel/sortorder v1.2.0 h1:TRIiRiGX+djh3Yf4FVxmWmAcYfIr5dH0NbzJWOSA
 github.com/fvbommel/sortorder v1.2.0/go.mod h1:LbhO04ijZIeUuvz9B9BkI/qYrpZZEn1gWhxv4QjUKVs=
 github.com/fxamacker/cbor/v2 v2.10.0 h1:HVF3T5vYwLqO81ebPirWEPNv2SMrUMD3HLnKgEr6uWE=
 github.com/fxamacker/cbor/v2 v2.10.0/go.mod h1:uSwlToFuT9BZAKRxxVm3qQC8DR4tlWl7D6pf20iRYH4=
-github.com/gardener/cert-management/pkg/apis v0.30.0 h1:zb+bujpv2BFeRou4wJR50Aj6dzgOukP5kjK1HoB3DRU=
-github.com/gardener/cert-management/pkg/apis v0.30.0/go.mod h1:mIz5XCyTGw+M4SgoaFkGUVGfNHrQQwfDsPEXhx2mJmA=
+github.com/gardener/cert-management/pkg/apis v0.31.0 h1:cV1E/xbvmrRqVseGQGWXNjTwBKj34kfp9Qx4ImIaUEA=
+github.com/gardener/cert-management/pkg/apis v0.31.0/go.mod h1:p2qqvfn/0zlEixt9Na6thj5S7jA1wBO21Xs5lsyS6QA=
 github.com/gertd/go-pluralize v0.2.1 h1:M3uASbVjMnTsPb0PNqg+E/24Vwigyo/tvyMTtAlLgiA=
 github.com/gertd/go-pluralize v0.2.1/go.mod h1:rbYaKDbsXxmRfr8uygAEKhOWsjyrrqrkHVpZvoOp8zk=
 github.com/ghodss/yaml v1.0.0 h1:wQHKEahhL6wmXdzwWG11gIVCkOv05bNOh+Rxn0yngAk=
