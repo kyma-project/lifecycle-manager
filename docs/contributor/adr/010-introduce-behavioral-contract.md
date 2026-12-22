@@ -30,7 +30,6 @@ The contract is driven by stakeholder requirements. Within those constraints, we
 What exactly is captured by the contract? For example, the answers to the following questions with respect to the `Lifecycle-Manager's` behavior:
 - What does `Lifecycle-Manager` do if OCM artifact for a Kyma module doesn't have a `Default-Module-CR` layer?
 - What does `Lifecycle-Manager` do if user changes the namespace of a `Default-Module-CR` in an SKR cluster?
-See below for an example of a contract document.
 
 
 ### Contract Characteristics
@@ -40,7 +39,7 @@ The contract should have the following characteristics:
 - **Internal** - The contract is an internal artifact of our team. It is not intended for end users, it is not a public API. It is a tool for us to drive the system's design and implementation.
 - **Stakeholder-driven** - The contract is driven by stakeholder requirements. It should capture all behavior-affecting implementation aspects that are required by stakeholders. Nevertheless, we are free to define the contract as we see fit, provided it satisfies all stakeholder requirements.
 - **Authoritative** - The contract is the authoritative source of truth for system behavior. It takes precedence over the source-code implementation.
-- **Under our control** - The contract is under our control. We can define it as we consider appropriate, provided it satisfies all stakeholder requirements. We don't need to get approval from stakeholders or TWs for the contents, format or the location of the contract.
+- **Under our control** - The contract is under our control. We can define it as we consider appropriate, provided it satisfies all stakeholder requirements. We don't need to get approval from stakeholders or TWs for the contents, format or the location of the contract. This documentation should not be placed in the `docs/user` or `docs/contributor` directories.
 - **Living document** - The contract is a living document. It should be updated as the system evolves. It should be versioned and changes should be tracked.
 - **Gaps are documented** - The contract should, at least initially, allow to document gaps in the design of our system. With that we can better understand the current state of our architecture and identify areas that require improvement.
 - **Easy to read and maintain** - The contract should be easy to read and understand. Because of that, it should be minimalistic and concise.
