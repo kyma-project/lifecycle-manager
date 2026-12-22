@@ -11,7 +11,7 @@ require (
 	github.com/Masterminds/semver/v3 v3.5.0
 	github.com/cert-manager/cert-manager v1.21.3
 	github.com/distribution/reference v0.6.0
-	github.com/gardener/cert-management/pkg/apis v0.30.0
+	github.com/gardener/cert-management/pkg/apis v0.31.0
 	github.com/go-co-op/gocron/v2 v2.23.2
 	github.com/go-logr/logr v1.4.4
 	github.com/go-logr/zapr v1.3.0
