@@ -1,6 +1,7 @@
 package util
 
 import (
+	"crypto/x509"
 	"errors"
 	"net"
 	"strings"
@@ -70,6 +71,7 @@ func IsConnectionRelatedError(err error) bool {
 		apierrors.IsUnauthorized(err) ||
 		apierrors.IsForbidden(err) ||
 		isNoSuchHostError(err) ||
+		isUntrustedCertAuthorityError(err) ||
 		errors.Is(err, ErrClientTLSCertExpired) ||
 		errors.Is(err, ErrClientUnauthorized) ||
 		isRawCertRelatedError(err) // last resort check
@@ -80,6 +82,11 @@ func isNoSuchHostError(err error) bool {
 		return dnsErr.IsNotFound
 	}
 	return false
+}
+
+func isUntrustedCertAuthorityError(err error) bool {
+	_, ok := errors.AsType[x509.UnknownAuthorityError](err)
+	return ok
 }
 
 // NestedErrorMessage returns the error message of the wrapped error, if it exists.

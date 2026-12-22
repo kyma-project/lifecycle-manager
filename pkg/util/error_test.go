@@ -1,6 +1,9 @@
 package util_test
 
 import (
+	"crypto/tls"
+	"crypto/x509"
+	"net/url"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -17,4 +20,28 @@ func TestIsTLSCertExpiredError(t *testing.T) {
 func TestIsUnauthorizedError(t *testing.T) {
 	errorMessageFromLogs := "patch for clusterrolebindings/template-operator-proxy-rolebinding failed: Unauthorized\n"
 	assert.True(t, util.IsUnauthorizedError(errorMessageFromLogs))
+}
+
+func TestIsConnectionRelatedErrorOnUntrustedCertAuthority(t *testing.T) {
+	err := &url.Error{
+		Op:  "Get",
+		URL: "https://api.somehost.dev.kyma.com",
+		Err: &tls.CertificateVerificationError{Err: x509.UnknownAuthorityError{}},
+	}
+
+	assert.True(t, util.IsConnectionRelatedError(err))
+}
+
+func TestIsConnectionRelatedErrorIgnoresUnrelatedCertError(t *testing.T) {
+	err := &url.Error{
+		Op:  "Get",
+		URL: "https://api.somehost.dev.kyma.com",
+		Err: &tls.CertificateVerificationError{Err: x509.HostnameError{}},
+	}
+
+	assert.False(t, util.IsConnectionRelatedError(err))
+}
+
+func TestIsConnectionRelatedErrorOnNil(t *testing.T) {
+	assert.False(t, util.IsConnectionRelatedError(nil))
 }

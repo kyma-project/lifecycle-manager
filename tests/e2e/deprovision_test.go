@@ -87,11 +87,11 @@ func RunDeletionTest(deletionPropagation apimetav1.DeletionPropagation) {
 			cmd := exec.CommandContext(ctx, "sh", "../../scripts/tests/remove_skr_host_from_coredns.sh")
 			out, err := cmd.CombinedOutput()
 			Expect(err).NotTo(HaveOccurred())
-			GinkgoWriter.Printf(string(out))
+			GinkgoWriter.Printf("%s", string(out))
 			cmd = exec.CommandContext(ctx, "k3d", "cluster", "rm", "skr")
 			out, err = cmd.CombinedOutput()
 			Expect(err).NotTo(HaveOccurred())
-			GinkgoWriter.Printf(string(out))
+			GinkgoWriter.Printf("%s", string(out))
 		})
 
 		It("Then KCP Kyma CR stays in \"Deleting\" State", func() {

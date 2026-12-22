@@ -118,6 +118,10 @@ dry-run-control-plane: kustomize manifests
 build: generate fmt vet ## Build manager binary.
 	$(GO) build -ldflags="-X 'main.buildVersion=${BUILD_VERSION}'" -o bin/manager cmd/main.go
 
+.PHONY: build-for-codeql
+build-for-codeql: ## Compile all packages for CodeQL analysis (no codegen, no output).
+	$(GO) build -o /dev/null ./...
+
 .PHONY: run
 run: manifests generate fmt vet ## Run a controller from your host.
 	$(GO) run ./cmd/main.go
@@ -179,12 +183,17 @@ KUSTOMIZE_VERSION ?= v$(shell yq e '.kustomize' ./versions.yaml)
 CONTROLLER_TOOLS_VERSION ?= v$(shell yq e '.controllerTools' ./versions.yaml)
 APPLYCONFIGURATION_GEN_VERSION ?= v$(shell yq e '.applyconfiguration_gen' ./versions.yaml)
 GOLANG_CI_LINT_VERSION ?= v$(shell yq e '.golangciLint' ./versions.yaml)
+YAMLLINT_VERSION ?= $(shell yq e '.yamllint' ./versions.yaml)
 
 ## Tool Install Targets
 
 .PHONY: install-golangci-lint
 install-golangci-lint:
 	curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh | sh -s -- -b $(LOCALBIN) $(GOLANG_CI_LINT_VERSION)
+
+.PHONY: install-yamllint
+install-yamllint: $(LOCALBIN)
+	python3 -m pip install --target $(LOCALBIN)/yamllint-$(YAMLLINT_VERSION) yamllint==$(YAMLLINT_VERSION)
 
 ## Tool Execution Targets
 
@@ -236,9 +245,13 @@ lint-fix-maintenancewindows: install-golangci-lint ## Run golangci-lint with aut
 	pushd maintenancewindows; $(LOCALBIN)/golangci-lint run --fix -c ../.golangci.yaml "$(PKG)"; popd
 
 .PHONY: lint-yaml
-lint-yaml: ## Run yamllint against repository. Assumes yamllint is installed. Install via 'brew install yamllint' or 'pip install yamllint'.
-	yamllint -c .yamllint.yml --no-warnings  .
+lint-yaml: install-yamllint ## Run yamllint against repository.
+	PYTHONPATH=$(LOCALBIN)/yamllint-$(YAMLLINT_VERSION) python3 -m yamllint -c .yamllint.yml --no-warnings .
 
 .PHONY: bump-go-version
-bump-go-version: ## Bump Go version. Usage: make bump-go-version GO_VERSION=1.26.3
+bump-go-version: ## Bump Go version. Usage: make bump-go-version GO_VERSION=1.27.3
 	./scripts/bump-go-version.sh $(GO_VERSION)
+
+.PHONY: update-istio-checksums
+update-istio-checksums: ## Update istio-checksum-* values in versions.yaml for the pinned istio version.
+	./scripts/update_istio_checksums.sh

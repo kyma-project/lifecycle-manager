@@ -35,6 +35,8 @@ const (
 	DefaultClientBurst                                                  = 2000
 	DefaultSkrClientQPS                                                 = 50
 	DefaultSkrClientBurst                                               = 100
+	DefaultSkrClientCacheTTLMin                           time.Duration = 23 * time.Hour
+	DefaultSkrClientCacheTTLMax                           time.Duration = 25 * time.Hour
 	DefaultPprofServerTimeout                                           = 90 * time.Second
 	RateLimiterBurstDefault                                             = 2000
 	RateLimiterFrequencyDefault                                         = 1000
@@ -99,6 +101,9 @@ var (
 	)
 	ErrInvalidManifestRequeueJitterProbability = errors.New(
 		"invalid manifest requeue jitter probability: must be between 0 and 1",
+	)
+	ErrInvalidSkrClientCacheTTL = errors.New(
+		"invalid skr-client-cache-ttl: min must be greater than 0 and not greater than max",
 	)
 )
 
@@ -206,6 +211,12 @@ func DefineFlagVar() *FlagVar {
 	flag.IntVar(&flagVar.SkrClientBurst, "k8s-skr-client-burst", DefaultSkrClientBurst,
 		"Maximum burst size for throttling SKR Kubernetes API requests. Allows temporarily exceeding the QPS"+
 			" limit when there are sudden spikes in request volume.")
+	flag.DurationVar(&flagVar.SkrClientCacheTTLMin, "skr-client-cache-ttl-min", DefaultSkrClientCacheTTLMin,
+		"Lower bound for the randomized time-to-live of a cached SKR client. Lower it when credential "+
+			"rotations are expected so stale clients are evicted sooner.")
+	flag.DurationVar(&flagVar.SkrClientCacheTTLMax, "skr-client-cache-ttl-max", DefaultSkrClientCacheTTLMax,
+		"Upper bound for the randomized time-to-live of a cached SKR client. Set equal to the lower bound "+
+			"for a fixed TTL.")
 	flag.BoolVar(&flagVar.EnableWebhooks, "enable-webhooks", false,
 		"Enable Validation/Conversion Webhooks.")
 	flag.StringVar(&flagVar.AdditionalDNSNames, "additional-dns-names", "",
@@ -354,6 +365,8 @@ type FlagVar struct {
 	ClientBurst                                    int
 	SkrClientQPS                                   int
 	SkrClientBurst                                 int
+	SkrClientCacheTTLMin                           time.Duration
+	SkrClientCacheTTLMax                           time.Duration
 	IstioNamespace                                 string
 	IstioGatewayName                               string
 	IstioGatewayNamespace                          string
@@ -425,6 +438,10 @@ func (f *FlagVar) Validate() error {
 	}
 	if f.ManifestRequeueJitterPercentage < 0 || f.ManifestRequeueJitterPercentage > 1 {
 		return ErrInvalidManifestRequeueJitterProbability
+	}
+
+	if f.SkrClientCacheTTLMin <= 0 || f.SkrClientCacheTTLMin > f.SkrClientCacheTTLMax {
+		return ErrInvalidSkrClientCacheTTL
 	}
 
 	if !map[string]bool{
