@@ -22,8 +22,8 @@ require (
 	github.com/kyma-project/lifecycle-manager/maintenancewindows v1.0.0
 	github.com/kyma-project/runtime-watcher/listener v1.4.4
 	github.com/kyma-project/template-operator/api v1.0.0
-	github.com/onsi/ginkgo/v2 v2.39.0
-	github.com/onsi/gomega v1.47.0
+	github.com/onsi/ginkgo/v2 v2.39.1
+	github.com/onsi/gomega v1.47.1
 	github.com/prometheus/client_golang v1.25.0
 	github.com/prometheus/client_model v0.6.3
 	github.com/stretchr/testify v1.12.1
