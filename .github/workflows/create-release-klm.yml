@@ -29,9 +29,14 @@ jobs:
         with:
           fetch-depth: 0
       - name: Validate the release tag
-        run: ./.github/scripts/release/validate_release_tag.sh ${{ github.event.inputs.name }}
+        env:
+          RELEASE_NAME: ${{ github.event.inputs.name }}
+        run: ./.github/scripts/release/validate_release_tag.sh "$RELEASE_NAME"
       - name: Check if release doesn't exist yet
-        run: ./.github/scripts/release/get_release_by_tag.sh ${{ github.event.inputs.name }} ${{ secrets.GITHUB_TOKEN }}
+        env:
+          RELEASE_NAME: ${{ github.event.inputs.name }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./.github/scripts/release/get_release_by_tag.sh "$RELEASE_NAME" "$GITHUB_TOKEN"
 
   draft-release:
     name: Create draft release
@@ -48,18 +53,23 @@ jobs:
       - name: Create changelog
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./.github/scripts/release/create_changelog.sh ${{ github.event.inputs.name }} ${{ env.IMAGE_REPO }}:${{ github.event.inputs.name }} ${{ github.event.inputs.since }}
+          RELEASE_NAME: ${{ github.event.inputs.name }}
+          RELEASE_SINCE: ${{ github.event.inputs.since }}
+        run: ./.github/scripts/release/create_changelog.sh "$RELEASE_NAME" "${IMAGE_REPO}:${RELEASE_NAME}" "$RELEASE_SINCE"
       - name: Draft release
         id: draft-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_NAME: ${{ github.event.inputs.name }}
         run: |
-          RELEASE_ID=$(./.github/scripts/release/draft_release.sh ${{ github.event.inputs.name }})
+          RELEASE_ID=$(./.github/scripts/release/draft_release.sh "$RELEASE_NAME")
           echo "release_id=$RELEASE_ID" >> $GITHUB_OUTPUT
       - name: Create tag
+        env:
+          RELEASE_NAME: ${{ github.event.inputs.name }}
         run: |
-          git tag ${{ github.event.inputs.name }}
-          git push origin ${{ github.event.inputs.name }} --tags
+          git tag "$RELEASE_NAME"
+          git push origin "$RELEASE_NAME" --tags
     outputs:
       release_id: ${{ steps.draft-release.outputs.release_id }}
 
@@ -89,7 +99,8 @@ jobs:
         env:
           ITERATIONS: 40
           SLEEP_SECONDS: 30
-        run: ./.github/scripts/release/wait_for_image.sh ${{ env.IMAGE_REPO }}:${{ github.event.inputs.name }} ${{ env.ITERATIONS }} ${{ env.SLEEP_SECONDS }}
+          RELEASE_NAME: ${{ github.event.inputs.name }}
+        run: ./.github/scripts/release/wait_for_image.sh "${IMAGE_REPO}:${RELEASE_NAME}" "$ITERATIONS" "$SLEEP_SECONDS"
       - name: Publish release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
