@@ -1,10 +1,14 @@
 package sync_test
 
 import (
+	"bytes"
+	"errors"
 	"testing"
 
+	"github.com/go-logr/logr/funcr"
 	"github.com/stretchr/testify/assert"
 	apimetav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
 	"github.com/kyma-project/lifecycle-manager/api/shared"
 	"github.com/kyma-project/lifecycle-manager/api/v1beta2"
@@ -12,6 +16,25 @@ import (
 	"github.com/kyma-project/lifecycle-manager/pkg/module/sync"
 	"github.com/kyma-project/lifecycle-manager/pkg/templatelookup"
 )
+
+func TestReconcileManifests_TemplateErrorIsLogged(t *testing.T) {
+	var logBuf bytes.Buffer
+	logger := funcr.New(func(_, args string) { logBuf.WriteString(args) }, funcr.Options{})
+	ctx := logf.IntoContext(t.Context(), logger)
+
+	templateErr := errors.New("failed creating OCM identity")
+	module := &modulecommon.Module{
+		ModuleName:   "test-module",
+		TemplateInfo: &templatelookup.ModuleTemplateInfo{Err: templateErr},
+	}
+
+	runner := &sync.Runner{}
+	err := runner.ReconcileManifests(ctx, &v1beta2.Kyma{}, modulecommon.Modules{module})
+
+	assert.NoError(t, err)
+	assert.Contains(t, logBuf.String(), templateErr.Error(),
+		"expected the module template error to be logged")
+}
 
 func TestNeedToUpdate(t *testing.T) {
 	type args struct {

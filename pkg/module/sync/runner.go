@@ -58,6 +58,8 @@ func (r *Runner) ReconcileManifests(ctx context.Context, kyma *v1beta2.Kyma,
 			}
 			// ModuleInStatus template in other error status should be ignored.
 			if module.TemplateInfo.Err != nil {
+				baseLogger.Error(module.TemplateInfo.Err, "skipping manifest update due to module template error",
+					"module", module.ModuleName)
 				results <- nil
 				return
 			}
